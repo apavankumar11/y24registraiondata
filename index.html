@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Student course lookup</title>
+<meta name="claude:search" content="A lookup page for Year 2024 CSE students, even semester 2026-27. Type a student ID or name to see their specialization, counsellor, cluster, class section, five course enrolments with section ranges, and certification course. Resembles a registrar's student record search.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Instrument+Sans:wght@400;500;600&display=swap">
+<style>
+:root{--bg:#eef1ee;--surface:#fff;--ink:#14282a;--muted:#5b6b6c;--line:#d3dbd8;--brand:#0f4c4a;--on-brand:#fff;--c1:#e9f3ef;--c1t:#0f4c4a;--c2:#fbeed6;--c2t:#7a4a05;--focus:#c97a0a;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1a1b;--surface:#172526;--ink:#e6efed;--muted:#97aaa8;--line:#2b3e3f;--brand:#6fc3b8;--on-brand:#0f1a1b;--c1:#1d3a36;--c1t:#8fd8cc;--c2:#3b2d12;--c2t:#f0c27a;--focus:#f0b45a}}
+:root[data-theme="dark"]{--bg:#0f1a1b;--surface:#172526;--ink:#e6efed;--muted:#97aaa8;--line:#2b3e3f;--brand:#6fc3b8;--on-brand:#0f1a1b;--c1:#1d3a36;--c1t:#8fd8cc;--c2:#3b2d12;--c2t:#f0c27a;--focus:#f0b45a}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 "Instrument Sans",system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:40px 20px 64px}
+h1{font:600 clamp(28px,5vw,40px)/1.15 Newsreader,Georgia,serif;margin:0 0 6px;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0 0 24px}
+.search{position:relative}
+.search input{width:100%;font:inherit;font-size:18px;padding:16px 18px;border:2px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink)}
+.search input:focus{outline:3px solid var(--focus);outline-offset:1px;border-color:var(--brand)}
+.hint{font-size:14px;color:var(--muted);margin:8px 2px 0}
+.list{list-style:none;margin:6px 0 0;padding:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.list li button{all:unset;box-sizing:border-box;display:flex;justify-content:space-between;gap:12px;width:100%;padding:12px 18px;cursor:pointer;border-bottom:1px solid var(--line)}
+.list li:last-child button{border-bottom:0}
+.list li button:hover,.list li button:focus-visible,.list li button[aria-selected=true]{background:var(--c1)}
+.list li button:focus-visible{outline:3px solid var(--focus);outline-offset:-3px}
+.list .id{color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.card{margin-top:28px;background:var(--surface);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.head{padding:24px 24px 20px;border-bottom:1px solid var(--line)}
+.head h2{font:600 clamp(24px,4vw,32px)/1.2 Newsreader,Georgia,serif;margin:0 0 4px}
+.head .meta{color:var(--muted);font-variant-numeric:tabular-nums}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0}
+.fact{padding:16px 24px;border-bottom:1px solid var(--line)}
+.fact dt{font-size:13px;color:var(--muted);margin:0 0 2px}
+.fact dd{margin:0;font-weight:500}
+.tiles{display:grid;grid-template-columns:1fr 1fr;border-bottom:1px solid var(--line)}
+.tile{padding:18px 24px}
+.tile b{display:block;font:600 34px/1.1 Newsreader,Georgia,serif}
+.tile span{font-size:14px}
+.t1{background:var(--c1);color:var(--c1t)}.t2{background:var(--c2);color:var(--c2t)}
+.sec-title{font:600 20px/1.2 Newsreader,Georgia,serif;margin:0;padding:20px 24px 8px}
+.courses{width:100%;border-collapse:collapse}
+.scroll{overflow-x:auto}
+.courses th,.courses td{text-align:left;padding:12px 24px;border-top:1px solid var(--line);vertical-align:top}
+.courses th{font-weight:500;color:var(--muted);font-size:13px;border-top:0}
+.courses .code{font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--muted);font-size:14px}
+.courses .secn{white-space:nowrap;font-weight:600;color:var(--brand)}
+.courses .none{color:var(--muted);font-style:italic}
+.courses .cat{color:var(--muted);font-size:14px}
+.cert{padding:16px 24px 22px;border-top:1px solid var(--line)}
+.cert dt{font-size:13px;color:var(--muted)}.cert dd{margin:2px 0 0;font-weight:500}
+.up{display:flex;flex-wrap:wrap;align-items:center;gap:12px;margin:14px 0 0}.up label{cursor:pointer;background:var(--brand);color:var(--on-brand);font-weight:600;padding:10px 16px;border-radius:8px}.up input{position:absolute;opacity:0;width:1px;height:1px}.up input:focus-visible+label{outline:3px solid var(--focus);outline-offset:2px}.up .stat{font-size:14px;color:var(--muted)}.up .stat.err{color:#b3261e}
+.empty{margin-top:28px;padding:20px;border:1px dashed var(--line);border-radius:12px;color:var(--muted)}
+@media (max-width:560px){.head,.fact,.tile,.courses th,.courses td,.cert,.sec-title{padding-left:16px;padding-right:16px}.tile b{font-size:28px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Student course lookup</h1>
+<p class="sub">Year 2024 CSE, even semester 2026-27</p>
+<div class="search">
+<label for="q" class="hint" style="display:block;margin:0 0 6px">Student ID or name</label>
+<input id="q" type="text" inputmode="search" autocomplete="off" placeholder="e.g. 2400030001 or Gurucharan" aria-controls="list">
+<ul class="list" id="list" role="listbox" hidden></ul>
+</div>
+<p class="hint" id="load" role="status">Loading student data…</p>
+<p class="hint">Type part of an ID or name, then pick a student. Press Enter to open the first match.</p>
+<div id="out" aria-live="polite"></div>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+let D=[], CATS=["Skill development", "Professional elective 2", "Professional elective 3", "Professional core", "Basic science"];
+const q=document.getElementById('q'),list=document.getElementById('list'),out=document.getElementById('out');
+let idx=D.map((r,i)=>({i,s:(r[0]+' '+r[1]).toLowerCase()}));
+let matches=[],sel=-1;
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function split(c){const k=c.indexOf('-');return k>0?[c.slice(0,k),c.slice(k+1)]:['',c]}
+function find(v){v=v.trim().toLowerCase();if(!v)return[];const w=v.split(/\s+/);
+ return idx.filter(o=>w.every(t=>o.s.includes(t))).slice(0,8).map(o=>o.i)}
+function renderList(){
+ if(!matches.length){list.hidden=true;return}
+ list.hidden=false;
+ list.innerHTML=matches.map((i,n)=>`<li role="presentation"><button role="option" aria-selected="${n===sel}" data-i="${i}"><span>${esc(D[i][1])}</span><span class="id">${D[i][0]}</span></button></li>`).join('');
+}
+function show(i){
+ const r=D[i];
+ const rows=r[6].map((c,n)=>{const none=c[0]==='-'||!c[0];const [code,name]=split(c[0]);
+  return `<tr><td class="cat">${CATS[n]}</td><td class="code">${none?'':esc(code)}</td><td>${none?'<span class="none">No course assigned</span>':esc(name)}</td><td class="secn">${esc(c[1]||'')||'<span class="none">n/a</span>'}</td></tr>`}).join('');
+ out.innerHTML=`<article class="card">
+ <div class="head"><h2>${esc(r[1])}</h2><div class="meta">Student ID ${esc(r[0])}</div></div>
+ <div class="tiles"><div class="tile t1"><b>Cluster ${r[4]}</b><span>Course cluster</span></div><div class="tile t2"><b>${esc(r[5])}</b><span>Class section</span></div></div>
+ <dl class="facts" style="margin:0"><div class="fact"><dt>Specialization</dt><dd>${esc(r[3])}</dd></div><div class="fact"><dt>Counsellor</dt><dd>${esc(r[2])}</dd></div></dl>
+ <h3 class="sec-title">Courses this semester</h3>
+ <div class="scroll"><table class="courses"><thead><tr><th>Category</th><th>Code</th><th>Course</th><th>Section</th></tr></thead><tbody>${rows}</tbody></table></div>
+ <dl class="cert" style="margin:0"><dt>Certification course</dt><dd>${esc(r[7])}</dd></dl>
+ ${(r[8]||[]).length?'<h3 class="sec-title">More details</h3><dl class="facts" style="margin:0">'+r[8].map(p=>`<div class="fact"><dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd></div>`).join('')+'</dl>':''}
+ </article>`;
+ matches=[];sel=-1;renderList();
+}
+q.addEventListener('input',()=>{
+ const v=q.value.trim();matches=find(v);sel=-1;renderList();
+ if(!v){out.innerHTML='';return}
+ if(!matches.length){out.innerHTML='<div class="empty">No student matches “'+esc(v)+'”. Check the ID digits or try a shorter part of the name.</div>';return}
+ out.innerHTML='';
+ const exact=D.findIndex(r=>r[0]===v);if(exact>=0)show(exact);
+});
+q.addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'&&matches.length){e.preventDefault();sel=(sel+1)%matches.length;renderList()}
+ else if(e.key==='ArrowUp'&&matches.length){e.preventDefault();sel=(sel-1+matches.length)%matches.length;renderList()}
+ else if(e.key==='Enter'&&matches.length){e.preventDefault();show(matches[Math.max(sel,0)])}
+ else if(e.key==='Escape'){matches=[];renderList()}
+});
+const CC=['C0-SDC COURSE','C1-PE-2 COURSE','C2-PE-3 COURSE','C3-PCC COURSE','C4-BSC COURSE'];
+const nm=s=>String(s).trim().toLowerCase().replace(/\s+/g,' ');
+const tidy=s=>String(s==null?'':s).replace(/\s+/g,' ').trim();
+const loadEl=document.getElementById('load');
+(async()=>{
+ try{
+  if(!window.XLSX)throw new Error('The spreadsheet reader did not load. Check your internet connection and reload.');
+  const res=await fetch('students.xlsx?v='+Date.now());
+  if(!res.ok)throw new Error('students.xlsx was not found in the site folder.');
+  const wb=XLSX.read(await res.arrayBuffer(),{type:'array'});
+  const raw=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:'',raw:false});
+  if(!raw.length)throw new Error('The first sheet has no rows.');
+  const map={};Object.keys(raw[0]).forEach(k=>map[nm(k)]=k);
+  const need=['student_id','stuname','counsellor name','specialization','cluster','section','certification course'];
+  CC.forEach(c=>{need.push(nm(c));need.push(nm(c+' Sections'))});
+  const miss=need.filter(h=>!(h in map));
+  if(miss.length)throw new Error('Missing columns: '+miss.join(', '));
+  const g=(r,h)=>tidy(r[map[nm(h)]]);
+  const known=new Set(need.concat(['sl no']));const extraKeys=Object.keys(raw[0]).filter(k=>!known.has(nm(k)));
+  const extra=r=>extraKeys.map(k=>[tidy(k),tidy(r[k])]).filter(p=>p[1]&&p[1]!=='-');
+  D=raw.filter(r=>g(r,'student_id')).map(r=>[g(r,'student_id'),g(r,'stuname'),g(r,'counsellor name'),g(r,'specialization'),parseInt(g(r,'cluster'))||0,g(r,'section'),CC.map(c=>[g(r,c),g(r,c+' Sections')]),g(r,'certification course'),extra(r)]);
+  idx=D.map((r,i)=>({i,s:(r[0]+' '+r[1]).toLowerCase()}));
+  loadEl.textContent=D.length+' students loaded';
+  if(q.value.trim())q.dispatchEvent(new Event('input'));
+ }catch(e){loadEl.textContent=e.message||'Could not load student data.';loadEl.style.color='#b3261e'}
+})();
+list.addEventListener('click',e=>{const b=e.target.closest('button');if(b){show(+b.dataset.i)}});
+</script>
+</body>
+</html>
