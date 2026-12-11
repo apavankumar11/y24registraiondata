@@ -85,7 +85,7 @@ function renderList(){
  list.innerHTML=matches.map((i,n)=>`<li role="presentation"><button role="option" aria-selected="${n===sel}" data-i="${i}"><span>${esc(D[i][1])}</span><span class="id">${D[i][0]}</span></button></li>`).join('');
 }
 function show(i){
- const r=D[i];
+ const r=D[i];q.value=r[0];
  const rows=r[6].map((c,n)=>{const none=c[0]==='-'||!c[0];const [code,name]=split(c[0]);
   return `<tr><td class="cat">${CATS[n]}</td><td class="code">${none?'':esc(code)}</td><td>${none?'<span class="none">No course assigned</span>':esc(name)}</td><td class="secn">${esc(c[1]||'')||'<span class="none">n/a</span>'}</td></tr>`}).join('');
  out.innerHTML=`<article class="card">
@@ -98,6 +98,7 @@ function show(i){
  ${(r[8]||[]).length?'<h3 class="sec-title">More details</h3><dl class="facts" style="margin:0">'+r[8].map(p=>`<div class="fact"><dt>${esc(p[0])}</dt><dd>${esc(p[1])}</dd></div>`).join('')+'</dl>':''}
  </article>`;
  matches=[];sel=-1;renderList();
+ const card=out.firstElementChild;if(card&&card.scrollIntoView)card.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
 }
 q.addEventListener('input',()=>{
  const v=q.value.trim();matches=find(v);sel=-1;renderList();
